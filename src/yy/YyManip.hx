@@ -289,7 +289,8 @@ class YyManip {
 					pj.writeTextFileSync(pre + ".vsh", YyShaderDefaults.baseVertGLSL);
 				};
 				case "notes": {
-					itemFullPath = Path.withExtension(itemFullPath, "txt");
+					var ext = pj.getNotesExt();
+					itemFullPath = Path.withExtension(itemFullPath, ext);
 					var note:YyResource = {
 						parent: yyParent,
 						resourceVersion: "1.1",
@@ -298,8 +299,8 @@ class YyManip {
 					}
 					if (!pj.isGM2024) note.tags = [];
 					yyResource = note;
-					pj.writeTextFileSync(pre + ".txt", "");
-					args.npath = pre + ".txt";
+					pj.writeTextFileSync(pre + "." + ext, "");
+					args.npath = pre + "." + ext;
 				};
 				case "font": {
 					var font:YyFont = YyFont.generateDefault(yyParent, name);
@@ -553,7 +554,7 @@ class YyManip {
 			renameDirRec(dir, newPath);
 			return finish();
 		}
-		// not a directory
+		// from hereafter: not a directory -->
 		var item = el.asTreeItem();
 		//
 		var pyRes = getProjectResourceForTreeItem(py, item);
@@ -577,7 +578,11 @@ class YyManip {
 		item.treeText = newName;
 		item.treeRelPath = newPath;
 		item.treeFullPath = pj.fullPath(newPath);
-		if (args.kind == "script") item.treeFullPath = Path.withExtension(item.treeFullPath, "gml");
+		if (args.kind == "script") {
+			item.treeFullPath = Path.withExtension(item.treeFullPath, "gml");
+		} else if (args.kind == "notes") {
+			item.treeFullPath = Path.withExtension(item.treeFullPath, pj.getNotesExt());
+		}
 		
 		// update references:
 		var log = [];
@@ -637,7 +642,14 @@ class YyManip {
 		//
 		pj.renameSync(curPath, curDir + "/" + newName + ".yy");
 		pj.renameSync(curDir, newDir);
-		if (args.kind == "script") pj.renameSync('$newDir/$curName.gml', '$newDir/$newName.gml');
+		if (args.kind == "script") {
+			pj.renameSync('$newDir/$curName.gml', '$newDir/$newName.gml');
+		} else if (args.kind == "notes") {
+			var textPath = '$newDir/$curName.txt';
+			if (pj.existsSync(textPath)) pj.renameSync(textPath, '$newDir/$newName.txt');
+			textPath = '$newDir/$curName.md';
+			if (pj.existsSync(textPath)) pj.renameSync(textPath, '$newDir/$newName.md');
+		}
 		//
 		var comp = GmlAPI.gmlComp.findFirst((c) -> c.name == curName);
 		if (comp != null) comp.name = newName;

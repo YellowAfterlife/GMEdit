@@ -277,6 +277,11 @@ import ui.treeview.TreeViewElement;
 		frameRate = r;
 		return r;
 	}
+	
+	public inline function getNotesExt() {
+		return isGM2026 ? "md" : "txt";
+	}
+	
 	//
 	#if !lwedit
 	private function new_procSingle() {
