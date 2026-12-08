@@ -17,12 +17,13 @@ import tools.Dictionary;
  */
 class YyJsonPrinter {
 	//{ the following are set in stringify() call and reused
-	static var isExt:Bool = false;
-	static var wantCompact:Bool = false;
-	static var trailingCommas:Bool = false;
-	static var wantPrefixFields:Bool = false;
-	static var isGM2023:Bool = false;
-	static var isGM2024:Bool = false;
+	static var isExt = false;
+	static var wantCompact = false;
+	static var trailingCommas = false;
+	static var wantPrefixFields = false;
+	static var isGM2023 = false;
+	static var isGM2024 = false;
+	static var isProject = false;
 	//}
 	
 	static function stringify_string(s:String):String {
@@ -271,9 +272,12 @@ class YyJsonPrinter {
 				if (fieldTypes != null) {
 					nextType = fieldTypes.get(field);
 				} else nextType = null;
-				rb.add(stringify_rec(Reflect.field(obj, field), indent, compact,
+				// ConfigValues quite so specifically uses expanded format in YYPs..?
+				var expand = isProject && field == "ConfigValues";
+				rb.add(stringify_rec(Reflect.field(obj, field), indent, compact && !expand,
 					fieldDigits != null ? fieldDigits[field] : null
 				));
+				//
 				if (tcs) rb.add(",");
 			}
 			
@@ -341,16 +345,19 @@ class YyJsonPrinter {
 		if (project != null) {
 			isGM2023 = project.isGM2023;
 			isGM2024 = project.isGM2024;
+			
+			var isStruct = Reflect.isObject(obj);
+			var resourceType = isStruct ? (obj:YyBase).resourceType : null;
+			isProject = resourceType == "GMProject";
+			
 			wantPrefixFields = !isGM2023 && project.yyResourceVersion >= 1.6;
 			// objects DO NOT have prefix fields for some reason in LTS
-			if (wantPrefixFields
-				&& Reflect.isObject(obj)
-				&& (obj:YyBase).resourceType == "GMObject"
-			) wantPrefixFields = false;
+			if (wantPrefixFields && resourceType == "GMObject") wantPrefixFields = false;
 		} else {
 			wantPrefixFields = false;
 			isGM2023 = false;
 			isGM2024 = false;
+			isProject = false;
 		}
 		#end
 		indentString = extJson ? "  " : "    ";
