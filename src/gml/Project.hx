@@ -146,6 +146,8 @@ import ui.treeview.TreeViewElement;
 	public var isGM2024:Bool = false;
 	/** GM2024 or newer */
 	public var isGM2024_8:Bool = false;
+	/** GM2026 or newer */
+	public var isGM2026:Bool = false;
 	
 	/** Whether to use extended JSON syntax (int64 support, trailing commas) */
 	public var yyExtJson:Bool = false;

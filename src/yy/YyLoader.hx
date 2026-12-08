@@ -87,8 +87,9 @@ class YyLoader {
 				project.isGM2022 = year >= 2022;
 				project.isGM2023 = year >= 2023;
 				project.isGM2024 = year >= 2024 || yyProjectTxt.contains("\"$GMProject\":");
-				project.isGM2024_8 = project.isGM2024 && mon >= 8;
-				project.usesResourceOrderFile = project.isGM2023 && project.existsSync(project.getResourceOrderFilePath());
+				project.isGM2024_8 = year > 2024 || project.isGM2024 && mon >= 8;
+				project.isGM2026 = year >= 2026;
+				project.usesResourceOrderFile = project.isGM2024 || project.isGM2023 && project.existsSync(project.getResourceOrderFilePath());
 				project.yyResourceVersion = try {
 					Std.parseFloat(yyProject.resourceVersion);
 				} catch (x:Dynamic) 1.0;
