@@ -654,8 +654,9 @@ class AceWrapCommonCompleters {
 	
 	public function bind(editor:AceWrap) {
 		editor.gmlCompleters = this;
+		editor.completers = completers;
 		editor.setOptions({
-			enableLiveAutocompletion: completers,
+			enableLiveAutocompletion: true,
 			enableSnippets: true,
 		});
 		editor.commands.on("afterExec", onAfterExec);
