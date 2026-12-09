@@ -46,18 +46,18 @@ class Main {
 		inline function isYeah(c:Int) {
 			return c == "y".code || c == "Y".code;
 		}
-		Sys.println('Want to run Butler for "$itchName" with ' + Json.stringify(args));
-		Sys.print("Do that (y/n)?");
-		var c = Sys.getChar(true);
-		Sys.println("");
-		if (!isYeah(c)) return;
+		//Sys.println('Want to run Butler for "$itchName" with ' + Json.stringify(args));
+		//Sys.print("Do that (y/n)?");
+		//var c = Sys.getChar(true);
+		//Sys.println("");
+		//if (!isYeah(c)) return;
 		Sys.println('Uploading "$itchName"...');
 		while (true) {
 			var e = Sys.command(config.path_butler, args);
 			Sys.println('exitCode: $e');
 			if (e == 0) return;
 			Sys.print("Retry (y/n)?");
-			c = Sys.getChar(true);
+			var c = Sys.getChar(true);
 			Sys.println("");
 			if (!isYeah(c)) return;
 		}
